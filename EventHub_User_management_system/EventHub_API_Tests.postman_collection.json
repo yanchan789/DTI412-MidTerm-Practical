@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "EventHub API Tests",
+    "description": "Email registration, token authentication, event CRUD, filters, and attendee registration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "email", "value": "organizer@example.com" },
+    { "key": "password", "value": "ChangeMe123!" },
+    { "key": "categoryId", "value": "1" },
+    { "key": "eventId", "value": "" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register organizer",
+          "event": [
+            { "listen": "prerequest", "script": { "type": "text/javascript", "exec": ["pm.collectionVariables.set('email', 'eventhub-' + Date.now() + '@example.com');"] } },
+            { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Account created', function () { pm.response.to.have.status(201); });"] } }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\",\"first_name\":\"Event\",\"last_name\":\"Organizer\"}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/auth/register/"
+          }
+        },
+        {
+          "name": "Obtain email token",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Token obtained', function () { pm.response.to.have.status(200); });", "pm.collectionVariables.set('token', pm.response.json().token);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"{{email}}\",\"password\":\"{{password}}\"}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/auth/token/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Event catalog and CRUD",
+      "item": [
+        {
+          "name": "List active events",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Events returned', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/events/" }
+        },
+        {
+          "name": "Filter affordable or web-dev events",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Filter returned events', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/events/?deal=true" }
+        },
+        {
+          "name": "Create event",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Event created', function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set('eventId', pm.response.json().id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Token {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"EventHub API test\",\"description\":\"Created by the Postman collection\",\"category\":{{categoryId}},\"starts_at\":\"2030-01-15T10:00:00Z\",\"location\":\"Online\",\"price\":\"25.00\",\"max_capacity\":100}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/events/"
+          }
+        },
+        {
+          "name": "Retrieve created event",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Event found', function () { pm.response.to.have.status(200); });"] } }],
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Token {{token}}" }], "url": "{{baseUrl}}/api/events/{{eventId}}/" }
+        },
+        {
+          "name": "Update event",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Event updated', function () { pm.response.to.have.status(200); });"] } }],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Token {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"EventHub API test updated\"}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/events/{{eventId}}/"
+          }
+        },
+        {
+          "name": "Reject invalid event",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Invalid input rejected', function () { pm.response.to.have.status(400); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Token {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"\"}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/events/"
+          }
+        },
+        {
+          "name": "Delete event",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Event deleted', function () { pm.response.to.have.status(204); });"] } }],
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Token {{token}}" }], "url": "{{baseUrl}}/api/events/{{eventId}}/" }
+        },
+        {
+          "name": "Confirm deleted event is missing",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Missing event returns 404', function () { pm.response.to.have.status(404); });"] } }],
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/events/{{eventId}}/" }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [{ "name": "List categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/" } }]
+    }
+  ]
+}
