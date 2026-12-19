@@ -17,10 +17,13 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
-from events.views import register_page
+from apps.events.views import dashboard_page, login_page, logout_page, register_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', dashboard_page, name='dashboard'),
+    path('auth/login/', login_page, name='public-login'),
+    path('auth/logout/', logout_page, name='public-logout'),
     path('auth/register/', register_page, name='public-register'),
-    path('api/', include('events.urls')),
+    path('api/', include('apps.events.urls')),
 ]

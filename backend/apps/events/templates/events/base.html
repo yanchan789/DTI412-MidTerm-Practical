@@ -1,0 +1,28 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}EventHub{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/eventhub.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{% url 'dashboard' %}">EventHub</a>
+    <nav class="nav-actions">
+      {% if request.user.is_authenticated %}
+        <span>{{ request.user.email }}</span>
+        <form method="post" action="{% url 'public-logout' %}">
+          {% csrf_token %}
+          <button type="submit">Log out</button>
+        </form>
+      {% else %}
+        <a href="{% url 'public-login' %}">Log in</a>
+        <a class="primary" href="{% url 'public-register' %}">Create account</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,17 @@
+{% extends "events/base.html" %}
+{% block title %}Log in | EventHub{% endblock %}
+{% block content %}
+<main class="auth-card">
+  <h1>Log in</h1>
+  <p>Use your EventHub email account.</p>
+  {% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
+  <form method="post">
+    {% csrf_token %}
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Log in</button>
+  </form>
+</main>
+{% endblock %}

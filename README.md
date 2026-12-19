@@ -1,11 +1,29 @@
 # EventHub Backend Service
 
 Django REST Framework API for event and conference management, using email-based
-accounts and token authentication.
+accounts and token authentication. The repository includes a responsive browser UI,
+DRF endpoints, a complete Postman suite, and a visual PDF report.
+
+## Project structure
+
+```text
+DTI412-Midterm-Lab/
+├── backend/
+│   ├── apps/events/       Django event application
+│   ├── config/            Django settings and root URLs
+│   ├── static/            Shared UI assets
+│   ├── manage.py
+│   └── requirements.txt
+├── docs/
+│   └── 240702402649_midterm_practical.pdf
+├── postman/
+│   └── EventHub_API_Tests.postman_collection.json
+└── README.md
+```
 
 ## Setup
 
-From `EventHub_User_management_system`:
+From `backend`:
 
 ```powershell
 py -m venv .venv
@@ -53,7 +71,7 @@ organizer, attendee details, and attendee count. Creating, updating, and deletin
 events requires authentication; only the event organizer or a staff user may
 modify an existing event.
 
-Import `EventHub_User_management_system/EventHub_API_Tests.postman_collection.json`
+Import `postman/EventHub_API_Tests.postman_collection.json`
 into Postman, start the server, and run the collection in order. Change
 `categoryId` if you use a category with a different database ID.
 

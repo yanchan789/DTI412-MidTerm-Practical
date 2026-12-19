@@ -65,6 +65,16 @@
           }
         },
         {
+          "name": "Reject unauthenticated event creation",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Authentication required', function () { pm.response.to.have.status(401); });"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Unauthorized test\",\"description\":\"No token\",\"category\":{{categoryId}},\"starts_at\":\"2030-01-15T10:00:00Z\",\"location\":\"Online\",\"price\":\"25.00\",\"max_capacity\":100}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/events/"
+          }
+        },
+        {
           "name": "Retrieve created event",
           "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Event found', function () { pm.response.to.have.status(200); });"] } }],
           "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Token {{token}}" }], "url": "{{baseUrl}}/api/events/{{eventId}}/" }
@@ -133,7 +143,7 @@
     },
     {
       "name": "Categories",
-      "item": [{ "name": "List categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/" } }]
+      "item": [{ "name": "List categories", "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Categories returned', function () { pm.response.to.have.status(200); });"] } }], "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/" } }]
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 import django.db.models.deletion
 import django.utils.timezone
-import events.models
+import apps.events.models
 from django.conf import settings
 from django.db import migrations, models
 
@@ -50,7 +50,7 @@ class Migration(migrations.Migration):
                 'abstract': False,
             },
             managers=[
-                ('objects', events.models.UserManager()),
+                ('objects', apps.events.models.UserManager()),
             ],
         ),
         migrations.CreateModel(

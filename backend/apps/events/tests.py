@@ -107,6 +107,23 @@ class EventApiTests(APITestCase):
         self.assertContains(response, "at least 8 characters")
         self.assertFalse(User.objects.filter(email="short@example.com").exists())
 
+    def test_public_dashboard_and_login_page(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Discover your next tech event")
+
+        response = self.client.get("/auth/login/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Log in")
+
+    def test_public_login_creates_session(self):
+        response = self.client.post(
+            "/auth/login/",
+            {"email": "organizer@example.com", "password": "password123"},
+        )
+        self.assertRedirects(response, "/")
+        self.assertTrue(response.wsgi_request.user.is_authenticated)
+
     def test_event_crud_and_invalid_input_status_codes(self):
         response = self.client.get("/api/events/")
         self.assertEqual(response.status_code, 200)

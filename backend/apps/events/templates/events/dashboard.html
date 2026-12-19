@@ -1,0 +1,32 @@
+{% extends "events/base.html" %}
+{% block title %}Events | EventHub{% endblock %}
+{% block content %}
+<main class="container">
+  <section class="hero">
+    <div>
+      <h1>Discover your next tech event</h1>
+      <p>Explore conferences and webinars, compare prices, and manage event registration in one place.</p>
+    </div>
+    <div class="metric-grid">
+      <div class="metric"><strong>{{ events|length }}</strong><span>Upcoming events</span></div>
+      <div class="metric"><strong>{{ category_count }}</strong><span>Categories</span></div>
+    </div>
+  </section>
+  <div class="section-heading"><h2>Active events</h2></div>
+  <section class="event-grid">
+    {% for event in events %}
+      <article class="event-card">
+        <span class="badge">{{ event.category.name }}</span>
+        <h3>{{ event.title }}</h3>
+        <p>{{ event.description|truncatewords:18 }}</p>
+        <div class="card-meta">
+          <span>${{ event.price }}</span>
+          <span>{{ event.attendees.count }} / {{ event.max_capacity }}</span>
+        </div>
+      </article>
+    {% empty %}
+      <div class="empty">No active events are available yet.</div>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

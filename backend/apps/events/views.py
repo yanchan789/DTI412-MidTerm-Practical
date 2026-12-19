@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods
 from rest_framework import filters, generics, status, viewsets
@@ -9,6 +10,33 @@ from rest_framework.response import Response
 from .models import Category, Event
 from .permissions import IsOrganizerOrReadOnly
 from .serializers import CategorySerializer, EventSerializer, UserRegistrationSerializer
+
+
+def dashboard_page(request):
+    events = Event.objects.active_with_details()[:12]
+    return render(request, "events/dashboard.html", {
+        "events": events,
+        "category_count": Category.objects.count(),
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def login_page(request):
+    if request.method == "POST":
+        email = request.POST.get("email", "").lower()
+        password = request.POST.get("password", "")
+        user = authenticate(request=request, email=email, password=password)
+        if user is not None:
+            login(request, user)
+            return redirect("dashboard")
+        messages.error(request, "Invalid email or password.")
+    return render(request, "events/login.html")
+
+
+@require_http_methods(["POST"])
+def logout_page(request):
+    logout(request)
+    return redirect("dashboard")
 
 
 class RegisterView(generics.CreateAPIView):
