@@ -110,7 +110,7 @@ class EventApiTests(APITestCase):
     def test_public_dashboard_and_login_page(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Discover your next tech event")
+        self.assertContains(response, "Meet the people shaping what comes next.")
 
         response = self.client.get("/auth/login/")
         self.assertEqual(response.status_code, 200)

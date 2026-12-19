@@ -9,10 +9,10 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{% url 'dashboard' %}">EventHub</a>
+    <a class="brand" href="{% url 'dashboard' %}"><span class="brand-mark">e</span>EventHub</a>
     <nav class="nav-actions">
       {% if request.user.is_authenticated %}
-        <span>{{ request.user.email }}</span>
+        <span class="nav-user">{{ request.user.email }}</span>
         <form method="post" action="{% url 'public-logout' %}">
           {% csrf_token %}
           <button type="submit">Log out</button>
@@ -24,5 +24,6 @@
     </nav>
   </header>
   {% block content %}{% endblock %}
+  <footer class="site-footer"></footer>
 </body>
 </html>

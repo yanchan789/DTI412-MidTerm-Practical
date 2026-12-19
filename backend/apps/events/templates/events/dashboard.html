@@ -3,29 +3,39 @@
 {% block content %}
 <main class="container">
   <section class="hero">
-    <div>
-      <h1>Discover your next tech event</h1>
-      <p>Explore conferences and webinars, compare prices, and manage event registration in one place.</p>
+    <div class="hero-copy">
+      <p class="eyebrow">Ideas worth gathering for</p>
+      <h1>Meet the people shaping what comes next.</h1>
+      <p>Find thoughtful conferences, practical workshops, and conversations with the people building technology.</p>
     </div>
     <div class="metric-grid">
-      <div class="metric"><strong>{{ events|length }}</strong><span>Upcoming events</span></div>
-      <div class="metric"><strong>{{ category_count }}</strong><span>Categories</span></div>
+      <div class="metric"><strong>{{ events|length }}</strong><span>Open gatherings</span></div>
+      <div class="metric"><strong>{{ category_count }}</strong><span>Fields to explore</span></div>
     </div>
   </section>
-  <div class="section-heading"><h2>Active events</h2></div>
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">The upcoming calendar</p>
+      <h2>Gather around an idea.</h2>
+    </div>
+    <p>Curated for curious minds.</p>
+  </div>
   <section class="event-grid">
     {% for event in events %}
       <article class="event-card">
-        <span class="badge">{{ event.category.name }}</span>
+        <div class="event-card-top">
+          <span class="badge">{{ event.category.name }}</span>
+          <span class="event-number">No. {{ forloop.counter|stringformat:"02d" }}</span>
+        </div>
         <h3>{{ event.title }}</h3>
         <p>{{ event.description|truncatewords:18 }}</p>
         <div class="card-meta">
-          <span>${{ event.price }}</span>
-          <span>{{ event.attendees.count }} / {{ event.max_capacity }}</span>
+          <strong>{% if event.price == 0 %}Complimentary{% else %}${{ event.price }}{% endif %}</strong>
+          <span>{{ event.attendees.count }} / {{ event.max_capacity }} places</span>
         </div>
       </article>
     {% empty %}
-      <div class="empty">No active events are available yet.</div>
+      <div class="empty">The calendar is quiet for now. Check back soon for new gatherings.</div>
     {% endfor %}
   </section>
 </main>
