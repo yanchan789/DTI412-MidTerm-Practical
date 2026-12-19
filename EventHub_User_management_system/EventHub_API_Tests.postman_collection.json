@@ -102,6 +102,36 @@
       ]
     },
     {
+      "name": "Attendee registration",
+      "item": [
+        {
+          "name": "Create event for registration",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Event created', function () { pm.response.to.have.status(201); });", "pm.collectionVariables.set('eventId', pm.response.json().id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Token {{token}}" }],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Attendee registration test\",\"description\":\"Tests attendee registration\",\"category\":{{categoryId}},\"starts_at\":\"2030-01-20T10:00:00Z\",\"location\":\"Online\",\"price\":\"25.00\",\"max_capacity\":100}", "options": { "raw": { "language": "json" } } },
+            "url": "{{baseUrl}}/api/events/"
+          }
+        },
+        {
+          "name": "Register attendee",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Attendee registered', function () { pm.response.to.have.status(201); });"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Token {{token}}" }], "url": "{{baseUrl}}/api/events/{{eventId}}/registration/" }
+        },
+        {
+          "name": "Reject duplicate attendee registration",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Duplicate registration rejected', function () { pm.response.to.have.status(400); });"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Token {{token}}" }], "url": "{{baseUrl}}/api/events/{{eventId}}/registration/" }
+        },
+        {
+          "name": "Unregister attendee",
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Attendee unregistered', function () { pm.response.to.have.status(204); });"] } }],
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Token {{token}}" }], "url": "{{baseUrl}}/api/events/{{eventId}}/registration/" }
+        }
+      ]
+    },
+    {
       "name": "Categories",
       "item": [{ "name": "List categories", "request": { "method": "GET", "url": "{{baseUrl}}/api/categories/" } }]
     }
